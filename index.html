@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Chrome Extension Permission Scanner · Zero Myth Lab</title>
+  <style>
+    :root{color-scheme:dark;--bg:#14181c;--panel:#1b2025;--line:#3a464d;--ink:#f4f2ed;--muted:#b5c1c5;--green:#91dcbd;--red:#f68587;--amber:#f5ba69;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink)}
+    [hidden]{display:none!important}
+    a,button,input,select,textarea{font:inherit}
+    button,select,input,textarea{color:var(--ink)}
+    :focus-visible{outline:2px solid var(--green);outline-offset:4px}
+    button{cursor:pointer;padding:.65rem .9rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+    button:hover,button[aria-pressed="true"]{border-color:var(--green);color:var(--green)}
+    button:disabled{cursor:default;opacity:.45}
+    button.primary{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:750}
+    .wrap{max-width:1192px;margin:auto;padding-inline:24px}
+    .mast{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
+    .mast .wrap{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.035em}
+    .brand svg{color:var(--green);width:23px;height:23px}
+    .monitor,.overline,.small-code{font:600 .78rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.025em}
+    .monitor{color:var(--green);display:flex;align-items:center;gap:.55rem}
+    .monitor::before{content:"";height:8px;width:8px;border-radius:50%;background:currentColor}
+    main.wrap{padding-block:42px 56px}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.03;letter-spacing:-.06em;margin:10px 0 14px;max-width:810px}
+    h2{font-size:1.3rem;letter-spacing:-.02em}
+    h3{font-size:1rem}
+    p{color:var(--muted)}
+    .overline{color:var(--green);text-transform:uppercase}
+    .intro{max-width:715px}
+    .grid{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:22px;min-width:0}
+    .panel p,.panel details{margin-top:.55rem}
+    .panel h3{margin-top:1.15rem}
+    .drop{display:flex;flex-direction:column;align-items:center;gap:.55rem;text-align:center;border:1px dashed var(--line);border-radius:8px;margin-top:14px;padding:23px 10px;background:var(--bg)}
+    .drop.is-over{border-color:var(--green);background:#1a302a}
+    .drop span,.help,small{color:var(--muted);font-size:.88rem}
+    .samples{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .samples button{text-align:left;font-size:.9rem;display:grid;gap:3px}
+    .samples span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.78rem}
+    input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+    textarea{font: .85rem/1.5 ui-monospace,monospace;resize:vertical;min-height:100px;margin:8px 0}
+    label{display:block;color:var(--ink);margin-top:.85rem;font-size:.91rem}
+    .check{display:flex;gap:8px;align-items:center}
+    input[type=checkbox],input[type=range]{accent-color:var(--green)}
+    input[type=range]{display:block;width:100%;margin:7px 0}
+    summary{cursor:pointer;font-weight:650}
+    .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .score-row{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:4px 0 10px;margin-bottom:9px}
+    .score{font-size:clamp(2.8rem,9vw,4.4rem);line-height:1;letter-spacing:-.07em;font-weight:850;font-variant-numeric:tabular-nums}
+    .units{font-size:1.28rem;color:var(--muted)}
+    .low{color:var(--green)}.moderate,.high{color:var(--amber)}.critical,.error{color:var(--red)}
+    ul{color:var(--muted);padding-left:1.2rem}
+    li,code,.result-name{overflow-wrap:anywhere}
+    .section-end{margin-top:16px}
+    .line{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}
+    .outcome{margin-top:10px;padding:9px 12px;border-left:3px solid var(--green);background:var(--bg)}
+    .outcome p{margin:2px 0}
+    footer.wrap{padding-block:0 36px;color:var(--muted);font-size:.87rem}
+    @media(max-width:840px){.grid{grid-template-columns:1fr}}
+    @media(max-width:460px){.wrap{padding-inline:14px}.panel{padding:15px}.samples{grid-template-columns:1fr}.mast .wrap{gap:4px}}
+  </style>
+</head>
+<body>
+  <header class="mast"><div class="wrap">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5 21 6v5.3c0 4.4-3.4 7.7-9 10.2-5.6-2.5-9-5.8-9-10.2V6l9-3.5Z"/><path d="m8 12 2.6 2.6L16 9"/></svg>Zero Myth Lab</div>
+    <div><div class="monitor" id="monitor">Outbound requests: 0 · Bytes uploaded: 0 B</div><small id="blocked" hidden></small></div>
+  </div></header>
+  <main class="wrap">
+    <div class="overline">Free · Offline · No login</div>
+    <h1>Chrome Extension Permission Scanner</h1>
+    <p class="intro">See what a browser extension asks to access. Open a package or paste its manifest. Files and scan results stay in this page until you export them.</p>
+    <div class="grid">
+      <section class="panel" aria-labelledby="scan-title">
+        <h2 id="scan-title">Inspect an extension</h2>
+        <div class="drop" id="drop">
+          <button class="primary" id="pick" type="button">Choose a file</button>
+          <span>or drop a CRX, ZIP or manifest JSON here · 64 MiB max</span>
+          <input id="file" type="file" accept=".crx,.zip,.json" hidden>
+        </div>
+        <h3>Fictional samples</h3>
+        <div class="samples" id="samples">
+          <button type="button" data-sample="pdf" aria-pressed="false">Least-privilege PDF tool<span>3 / 100 · Low</span></button>
+          <button type="button" data-sample="coupon" aria-pressed="false">Over-privileged coupon tracker<span>75 / 100 · Critical</span></button>
+          <button type="button" data-sample="oauth" aria-pressed="false">Dec 2024 OAuth cookie-stealer profile<span>90 / 100 · Critical</span></button>
+          <button type="button" data-sample="injector" aria-pressed="false">MV3 script-injector profile<span>77 / 100 · Critical</span></button>
+        </div>
+        <details>
+          <summary>Paste a manifest</summary>
+          <label for="manifest">Manifest JSON</label>
+          <textarea id="manifest" spellcheck="false" placeholder='{"manifest_version":3, "name":"Example", "version":"1.0"}'></textarea>
+          <button type="button" id="paste">Scan manifest</button>
+        </details>
+        <details>
+          <summary>Find an installed extension’s manifest</summary>
+          <p>Open <code>chrome://extensions</code>, enable Developer mode and copy the extension ID. If you use another profile, get its local path from <code>chrome://version</code>.</p>
+          <p>Mac <code>~/Library/Application Support/Google/Chrome/Default/Extensions/&lt;id&gt;/</code></p>
+          <p>Windows <code>%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\&lt;id&gt;\</code></p>
+          <p>Open the current version’s folder and select <code>manifest.json</code>. To include JavaScript in the scan, make a ZIP with the manifest at its root.</p>
+        </details>
+        <p id="status" role="status">Choose a package or try a sample to begin.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="result-title">
+        <div class="header-row"><h2 id="result-title">Local audit</h2><button type="button" id="export" disabled>Export Local Audit JSON</button></div>
+        <div id="placeholder"><p>The score measures declared capabilities and selected ownership signals. Use it to decide what to review before granting access.</p></div>
+        <div id="result" hidden>
+          <div class="score-row"><span><strong class="score" id="score">0</strong><span class="units"> / 100</span></span><strong class="small-code" id="band"></strong></div>
+          <p class="result-name" id="name"></p>
+          <ul id="breakdown"></ul>
+          <details><summary>Declared hosts and policy notes</summary><ul id="notes"></ul></details>
+          <details open><summary>Static JavaScript linter</summary><p id="lint-summary"></p><ul id="lint"></ul></details>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="runtime-title">
+        <h2 id="runtime-title">Runtime Site-Access Lock Simulator</h2>
+        <p>Compare passive access to one test site. Change real permissions in Chrome’s extension Details screen.</p>
+        <label for="mode">Chrome site access</label>
+        <select id="mode"><option value="all">On all sites</option><option value="specific">On specific sites</option><option value="click">On click only</option></select>
+        <label for="target">Test site</label>
+        <input id="target" type="text" value="bank.example.invalid" spellcheck="false">
+        <div id="specific" hidden>
+          <label for="allow">Allowed sites, separated by commas</label>
+          <input id="allow" type="text" value="shop.example.invalid" spellcheck="false">
+        </div>
+        <div class="outcome" aria-live="polite" id="runtime"><p>Scan a manifest to simulate access.</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="ownership-title">
+        <h2 id="ownership-title">Abandonment / Buyout Risk Multiplier</h2>
+        <p>Model up to 20 extra points for broad site access with auto-updates enabled. Use a verified publisher or privacy-policy domain change.</p>
+        <label for="months">Months since last legitimate feature update <strong id="age">0</strong></label>
+        <input type="range" id="months" min="0" max="36" value="0">
+        <label class="check"><input id="publisher" type="checkbox"> Recent publisher or privacy-policy domain change</label>
+        <label class="check"><input id="updates" type="checkbox" checked> Auto-updates enabled (hypothetical)</label>
+        <div class="outcome"><p id="penalty">+0 modeled points</p></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">Permission scores and JavaScript signals are triage aids. Grants, runtime behavior, and update history need separate review.</footer>
+
+  <script src="./vendor/fflate.min.js"></script>
+  <script src="./audit-data.js"></script>
+  <script src="./scanner.js"></script>
+  <script src="./ui.js"></script>
+</body>
+</html>
