@@ -84,6 +84,8 @@
       ownership: settings, simulator: { mode, target, allowed, result: runtime },
       lint: { files: current.files, skipped: current.skipped, signals: current.lint },
     };
+    const ring = document.querySelector?.(".risk-ring");
+    if (ring) ring.setAttribute("stroke-dasharray", audit.total + " 100");
     el("score").textContent = audit.total;
     el("band").textContent = audit.band;
     el("band").className = `small-code ${audit.band.toLowerCase()}`;
